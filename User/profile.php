@@ -43,25 +43,31 @@ if (isset($_GET['user_id']) && is_numeric($_GET['user_id'])) {
 
     <div class="container py-5">
         <div class="row">
-             <?php if ($profile_user) : ?>
+             <?php if ($profile_user) :?>
             <!-- Profile Sidebar -->
             <div class="col-lg-4 mb-4">
                 <div class="profile-card bg-white rounded-4 shadow-lg p-4 sticky-top">
                     <div class="text-center">
                         <div class="profile-avatar mb-3">
                             <?php
-                                $profile_image_src = !empty($profile_user['image']) ? $profile_user['image'] : 'images/default-user.png';
+                                if (!empty($profile_user['image'])) {
+                                    $profile_image = "images/profiles/" . $profile_user['image'];
+                                } else {
+                                     $profile_image = "images/profiles/default-user.png";
+                                }
                             ?>
-                            <img src="<?php echo htmlspecialchars($profile_image_src); ?>"
-                                 alt="<?php echo htmlspecialchars($profile_user['name']); ?>'s Profile" class="rounded-circle" id="profileImage">
+
+                                
+                            <img src="<?php echo $profile_image; ?>"
+                                 alt="<?php echo $profile_user['name']; ?>'s Profile" class="rounded-circle" id="profileImage">
                             <div class="online-indicator"></div>
+
                         </div>
 
-                        <h2 class="fw-bold mb-2" id="profileName"><?php echo htmlspecialchars($profile_user['name']); ?></h2>
-
+                        <h2 class="fw-bold mb-2" id="profileName"><?php echo $profile_user['name']; ?></h2>
                         <div class="text-muted mb-2">
                             <i class="fas fa-map-marker-alt me-1"></i>
-                            <span id="profileLocation"><?php echo htmlspecialchars($profile_user['location']); ?></span>
+                            <span id="profileLocation"><?php echo $profile_user['location']; ?></span>
                         </div>
                         
                         <div class="text-muted mb-3">
@@ -135,7 +141,7 @@ if (isset($_GET['user_id']) && is_numeric($_GET['user_id'])) {
                             <div class="mb-5">
                                 <h4 class="fw-bold mb-3">About</h4>
                                 <p class="text-muted lh-lg" id="profileBio">
-                                    <?php echo nl2br(htmlspecialchars($profile_user['bio'])); ?>
+                                    <?php echo $profile_user['bio']; ?>
                                 </p>
                             </div>
 

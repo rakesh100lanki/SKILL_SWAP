@@ -290,37 +290,6 @@ class Dashboard {
         }, 2000);
     }
 
-    // Content sections
-    showDashboardContent() {
-        // Dashboard is already loaded, just scroll to top
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    showMySkillsContent() {
-        // Implementation for my skills section
-        this.showToast('My Skills section - Coming soon!', 'info');
-    }
-
-   //  showLearningContent() {
-        // Implementation for learning section
-       // this.showToast('Learning section - Coming soon!', 'info');
-    // }
-
-    showTeachingContent() {
-        // Implementation for teaching section
-        this.showToast('Teaching section - Coming soon!', 'info');
-    }
-
-    showMessagesContent() {
-        // Implementation for messages section
-        this.showToast('Messages section - Coming soon!', 'info');
-    }
-
-    showCalendarContent() {
-        // Implementation for calendar section
-        this.showToast('Calendar section - Coming soon!', 'info');
-    }
-
     // Modal functions
     showAddSkillModal() {
         const modal = this.createModal('Add New Skill', `
