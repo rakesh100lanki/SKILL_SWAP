@@ -1,19 +1,25 @@
 <?php
 session_start();
+include_once 'Database/db.php';
+
+ // Define pagination variables
+    $limit = 8; // Number of users to show per page
+    $page = isset($_GET['page']) && is_numeric($_GET['page']) ? $_GET['page'] : 1;
+    $offset = ($page - 1) * $limit;
+
+    // Fetch total number of users for pagination
+    $total_users_query = mysqli_query($con, "SELECT COUNT(*) AS total FROM users");
+    $total_users_row = mysqli_fetch_assoc($total_users_query);
+    $total_users = $total_users_row['total'];
+    $total_pages = ceil($total_users / $limit);
+
+    // Fetch users with skills, ordered by most recently registered
+    $users_query = mysqli_query($con, "SELECT * FROM users ORDER BY id DESC LIMIT $limit OFFSET $offset");
+
 ?>
 
 <!-- index.php -->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Skill Swap Community</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Bootstrap CDN -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
+
 
   <!-- Navbar 
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -74,6 +80,15 @@ session_start();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/main.css">
+    <style>
+        .profile-img {
+            width: 120px;        /* fixed width */
+            height: 120px;       /* fixed height */
+            object-fit: cover;   /* crop & center image instead of stretching */
+            border-radius: 50%;  /* always circle */
+            border: 2px solid #ddd; /* optional nice border */
+        }
+    </style>
 </head>
 <body>
     <!-- Navigation -->
@@ -97,10 +112,10 @@ session_start();
                         <a class="nav-link" href="#skills">Skills</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link btn btn-outline-light ms-2 px-3" href="User/login.php">Login</a>
+                        <a class="nav-link btn btn-outline-dark ms-2 px-3" href="User/login.php">Login</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link btn btn-light text-primary ms-2 px-3" href="User/register.php">Join Now</a>
+                        <a class="nav-link btn btn-light text-light ms-2 px-3" href="User/register.php">Join Now</a>
                     </li>
                 </ul>
             </div>
@@ -242,6 +257,79 @@ session_start();
             </div>
         </div>
     </section>
+     <section id="featured-users" class="py-5">
+        <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="display-5 fw-bold poppins-font">Featured Community Members</h2>
+                <p class="lead text-muted">Meet our amazing members and the skills they offer</p>
+            </div>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <?php if (mysqli_num_rows($users_query) > 0) : ?>
+                <?php while ($user = mysqli_fetch_assoc($users_query)) : ?>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="user-card">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-body text-center">
+                                    <div class="user-avatar mb-3">
+                                        <?php
+                                        if (!empty($user['image'])) {
+                                            $profile_image = "User/images/profiles/" . $user['image'];
+                                        } else {
+                                            $profile_image = "User/images/profiles/default-user.png";
+                                        }
+                                        ?>
+                                        <img src="<?php echo $profile_image; ?>" alt="<?php echo $user['name']; ?>'s Profile" class="img-fluid rounded-circle profile-img">
+                                    </div>
+                                    <h5 class="card-title poppins-font"><?php echo htmlspecialchars($user['name']); ?></h5>
+                                    <p class="card-text text-muted small"><?php echo htmlspecialchars($user['bio']); ?></p>
+                                    <div class="skills-tags mb-3">
+                                        <?php 
+                                        $skills_array = explode(',', $user['skills']);
+                                        foreach ($skills_array as $skill) :
+                                            $trimmed_skill = trim($skill);
+                                            if (!empty($trimmed_skill)) :
+                                        ?>
+                                                <span class="badge bg-primary me-1"><?php echo htmlspecialchars($trimmed_skill); ?></span>
+                                        <?php 
+                                            endif;
+                                        endforeach;
+                                        ?>
+                                    </div>
+                                    <a href="User/profile.php?user_id=<?php echo $user['id']; ?>" class="btn btn-sm btn-outline-success swap-btn">Swap Now</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <?php endwhile; ?>
+            <?php else: ?>
+                <div class="col-12 text-center">
+                    <p class="lead">No users found. Be the first to join!</p>
+                    <a href="register.php" class="btn btn-primary mt-3">Register Now</a>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+    <?php if ($total_pages > 1) : ?>
+    <div class="d-flex justify-content-center mt-5">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li class="page-item <?php echo ($page <= 1) ? 'disabled' : ''; ?>">
+                    <a class="page-link" href="?page=<?php echo $page - 1; ?>">Previous</a>
+                </li>
+                <?php for ($i = 1; $i <= $total_pages; $i++) : ?>
+                    <li class="page-item <?php echo ($page == $i) ? 'active' : ''; ?>">
+                        <a class="page-link" href="?page=<?php echo $i; ?>"><?php echo $i; ?></a>
+                    </li>
+                <?php endfor; ?>
+                <li class="page-item <?php echo ($page >= $total_pages) ? 'disabled' : ''; ?>">
+                    <a class="page-link" href="?page=<?php echo $page + 1; ?>">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+<?php endif; ?>
 
     <!-- Popular Skills Section -->
     <section id="skills" class="py-5 bg-light">

@@ -78,6 +78,11 @@
                                 <i class="fas fa-calendar me-2"></i>Calendar
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="logout.php">
+                                <i class="me-2"></i>Logout
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>

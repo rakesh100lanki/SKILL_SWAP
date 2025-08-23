@@ -15,7 +15,16 @@
 		$skill=$_POST['skills'];
 		$Interest=$_POST['interests'];
         $confirm_pwd = $_POST['confirm_pwd'];
+        $image=$_FILES['image']['name'];
 
+        if($image=="")
+		{
+				$image=$s_row['image'];
+
+		}else{
+				$path="images/profiles/".$image;
+				move_uploaded_file($_FILES['image']['tmp_name'],$path);
+		}
 
 		$_SESSION['name']=$first_name;
 		$_SESSION['email']=$email;
@@ -25,14 +34,13 @@
 		$_SESSION['skill']=$skill;
 		$_SESSION['interest']=$Interest;
 
-
         if ($password !== $confirm_pwd) {
             echo "<script>alert('Passwords do not match. Please try again.');</script>";
             exit();
         }
 
 
-		$insert_query="INSERT INTO `users` (`name`,`email`,`pwd`,`bio`,`location`,`skills`,`interest`)VALUES('$full_name','$email','$password','$Bio','$location','$skill','$Interest')";
+		$insert_query="INSERT INTO `users` (`name`,`email`,`pwd`,`bio`,`location`,`skills`,`interest`,`image`)VALUES('$full_name','$email','$password','$Bio','$location','$skill','$Interest','$image')";
 
 		mysqli_query($con,$insert_query);
 
@@ -77,11 +85,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Join Our Skill Swap Community</title>
     <style>
-        :root {
-            --primary-color: #4a6fa5;
-            --secondary-color: #ff7e5f;
-            --dark-color: #2c3e50;
-            --light-color: #f8f9fa;
+        /* Profile Picture Styles */
+.profile-pic-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.profile-pic-preview {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--primary-color);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.profile-pic-input {
+    border: 1px solid var(--primary-color) !important;
+    border-radius: 25px !important;
+    padding: 10px 15px !important;
+    cursor: pointer;
+}
+
+:root {
+    --primary-color: #4a6fa5;
+    --secondary-color: #ff7e5f;
+    --dark-color: #2c3e50;
+    --light-color: #f8f9fa;
             --success-color: #28a745;
         }
         
@@ -264,8 +297,8 @@
             <h1>Join Our Skill Swap Community</h1>
             <p>Connect with others and exchange your skills</p>
         </div>
-        
-        <form action="register.php" method="POST">
+
+        <form action="register.php" method="POST" enctype="multipart/form-data">
             <div class="form-row">
                 <div class="form-group">
                     <label for="first_name">First Name</label>
@@ -320,6 +353,13 @@
                 <label for="interests">Skills You Want to Learn</label>
                 <input type="text" id="interests" name="interests" placeholder="What would you like to learn from others?">
             </div>
+            <div class="form-group">
+                <label for="profile_pic">Profile Picture</label>
+                <div class="profile-pic-container">
+                    <img id="profile-pic-preview" src="https://via.placeholder.com/100" alt="Add Profile Picture" class="profile-pic-preview">
+                    <input type="file" id="profile_pic" name="image" accept="image/*" class="profile-pic-input">
+                </div>
+            </div>
             
             <button type="submit" class="register-button" name="register">Join the Community</button>
             
@@ -360,6 +400,14 @@
             
             tagsContainer.appendChild(tag);
         }
+        // Profile picture preview functionality
+document.getElementById('profile_pic').addEventListener('change', function(e) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('profile-pic-preview').src = e.target.result;
+    }
+    reader.readAsDataURL(this.files[0]);
+});
     </script>
 </body>
 </html>
