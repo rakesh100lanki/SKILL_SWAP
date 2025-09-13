@@ -12,11 +12,29 @@ if (isset($_GET['user_id']) && is_numeric($_GET['user_id'])) {
 
     // Fetch user details from the database
     $user_query = mysqli_query($con, "SELECT * FROM users WHERE id = '$user_id'");
-
+    
     if (mysqli_num_rows($user_query) > 0) {
         $profile_user = mysqli_fetch_assoc($user_query);
     }
+
+    if(isset($_POST['send_request'])) {
+    // Handle the form submission
+    $sender_id = mysqli_real_escape_string($con, $_POST['sender_id']);
+    $receiver_id = mysqli_real_escape_string($con, $_POST['receiver_id']);
+    $message = mysqli_real_escape_string($con, $_POST['message']);
+    $request = mysqli_real_escape_string($con, $_POST['requested_skill']);
+
+    // Insert the request into the database
+    $insert_query = mysqli_query($con, "INSERT INTO requests (sender_id, receiver_id, message, requested_skill) VALUES ('$sender_id', '$receiver_id', '$message', '$request')");
+
+    if ($insert_query) {
+        echo "<script>alert('Request sent successfully!');</script>";
+    } else {
+        echo "<script>alert('Error sending request. Please try again.');</script>";
+    }
 }
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -105,9 +123,7 @@ if (isset($_GET['user_id']) && is_numeric($_GET['user_id'])) {
                             <button class="btn btn-primary btn-lg rounded-pill" onclick="openMessageModal()">
                                 <i class="fas fa-comments me-2"></i>Start Swap Chat
                             </button>
-                            <button class="btn btn-outline-secondary rounded-pill">
-                                <i class="fas fa-portfolio me-2"></i>View Portfolio
-                            </button>
+                          
                         </div>
                     </div>
                 </div>
@@ -333,29 +349,90 @@ if (isset($_GET['user_id']) && is_numeric($_GET['user_id'])) {
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4">
                 <div class="modal-header border-0">
-                    <h5 class="modal-title fw-bold">Message Sarah Chen</h5>
+                    <h5 class="modal-title fw-bold">Request a Swap with <?php echo htmlspecialchars($profile_user['name'] ?? 'User'); ?></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="messageForm">
+                     <form  method="POST">
+                        <input type="hidden" name="sender_id" value="<?php echo $_SESSION['user_id'] ?? ''; ?>">
+                        <input type="hidden" name="receiver_id" value="<?php echo $user_id ?? ''; ?>">
+
                         <div class="mb-3">
-                            <textarea class="form-control rounded-3" rows="4" 
-                                      placeholder="Hi! I'm interested in swapping skills with you..." 
-                                      id="messageText"></textarea>
+                        <label for="requestedSkill" class="form-label">I want to learn:</label>
+                        <input type="text" class="form-control rounded-3" id="requestedSkill" name="requested_skill"
+                               placeholder="e.g., Python Programming" required>
+                         </div>
+
+                        <div class="mb-3">
+                        <label for="swapMessage" class="form-label">Message:</label>
+                        <textarea class="form-control rounded-3" rows="4"
+                                  placeholder="Hi! I'm interested in swapping skills with you..."
+                                  id="swapMessage" name="message" required></textarea>
                         </div>
-                    </form>
+                    
+                        
                 </div>
-                <div class="modal-footer border-0">
-                    <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary rounded-pill" onclick="sendMessage()">
-                        <i class="fas fa-paper-plane me-2"></i>Send Message
-                    </button>
-                </div>
+                    <div class="modal-footer border-0">
+                        <button class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" name="send_request" class="btn btn-primary rounded-pill">
+                            <i class="fas fa-paper-plane me-2"></i>Send Message
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/profile.js"></script>
+    <script src="js/profile.js">
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+    // Function to submit the request form
+    window.submitRequest = function() {
+        const form = document.getElementById('requestForm');
+        if (form.checkValidity()) {
+            form.submit(); // Submits the form to request.php
+        } else {
+            form.reportValidity(); // Shows built-in browser validation messages
+        }
+    };
+
+    window.openMessageModal = function() {
+    };
+    window.goBack = function() {
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            window.location.href = 'index.php'; // Fallback to homepage
+        }
+    };
+});
+document.addEventListener('DOMContentLoaded', function() {
+    // Function to submit the request form inside the modal
+    window.submitRequest = function() {
+        const form = document.getElementById('requestForm');
+        
+        // Use browser's built-in form validation
+        if (form.checkValidity()) {
+            form.submit(); // Submits the form to the PHP backend
+        } else {
+            form.reportValidity(); // Shows validation messages
+        }
+    };
+    
+    // Function to go back to the previous page (or index.php if no history)
+    window.goBack = function() {
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            window.location.href = 'index.php'; // Fallback to homepage
+        }
+    };
+
+    window.sendMessage = function() {
+        alert("Message functionality is part of the request system now.");
+    };
+});
+</script>
 </body>
 </html>

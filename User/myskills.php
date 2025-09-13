@@ -1,147 +1,185 @@
+<?php
+include '../Database/db.php';
+session_start();
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit();
+}
+$user_id = $_SESSION['user_id'];
+$message = "";
+
+// ✅ Handle form submission
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $user_id = $_SESSION['user_id'];
+    $skill_name = mysqli_real_escape_string($con, $_POST['skill_name']);
+    $skill_type = mysqli_real_escape_string($con, $_POST['skill_type']); // e.g., offered / wanted
+
+    // Check if skill already exists in skills table
+    $skill_check = mysqli_query($con, "SELECT id FROM skills WHERE name = '$skill_name' LIMIT 1");
+    if (mysqli_num_rows($skill_check) > 0) {
+        $skill_id = mysqli_fetch_assoc($skill_check)['id'];
+    } else {
+        // Insert new skill into skills table
+        mysqli_query($con, "INSERT INTO skills (name, category_id, created_at) VALUES ('$skill_name', NULL, NOW())");
+        $skill_id = mysqli_insert_id($con);
+    }
+
+    // Now insert into user_skills
+    mysqli_query($con, "INSERT INTO user_skills (user_id, skill_id, skill_type) VALUES ('$user_id', '$skill_id', '$skill_type')");
+}
+
+
+// ✅ Fetch all skills from skills table
+$skills_query = mysqli_query($con, "SELECT * FROM skills WHERE status='active' ORDER BY name ASC");
+
+// ✅ Fetch current user's skills
+$user_skills_query = mysqli_query($con, "
+    SELECT us.id, s.name, us.skill_type 
+    FROM user_skills us
+    JOIN skills s ON us.skill_id = s.id
+    WHERE us.user_id = '$user_id'
+");
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Skills - SkillSwap</title>
+    <title>SkillSwap - Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/dashboard.css" rel="stylesheet">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="index.html">
-                <i class="fas fa-exchange-alt me-2"></i>
-                <span class="brand-text">SkillSwap</span>
-            </a>
-            <div class="navbar-nav ms-auto">
-                <div class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
-                        <img src="https://images.pexels.com/photos/1102341/pexels-photo-1102341.jpeg?auto=compress&cs=tinysrgb&w=50" alt="Profile" class="rounded-circle me-2" width="32" height="32">
-                        <span>Sarah Johnson</span>
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="dashboard.html"><i class="fas fa-home me-2"></i>Dashboard</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="logout.php"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
-                    </ul>
-                </div>
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <?php include 'includes/sidebar.php'; ?>
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation -->
+            <?php include 'includes/header.php'; ?>
+            <div class="container py-5">
+        <h2 class="mb-4">My Skills</h2>
+
+        <!-- ✅ Show messages -->
+        <?php if (!empty($message)) echo $message; ?>
+
+        <!-- ✅ Add new skill form -->
+        <form method="POST" class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label for="skill_name" class="form-label">Add Skill</label>
+                <input class="form-control" list="skillsList" id="skill_name" name="skill_name" placeholder="Type or select a skill..." required>
+                <datalist id="skillsList">
+                    <?php while ($skill = mysqli_fetch_assoc($skills_query)) { ?>
+                        <option value="<?php echo htmlspecialchars($skill['name']); ?>">
+                    <?php } ?>
+                </datalist>
             </div>
-        </div>
-    </nav>
-    
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-lg-3 col-md-4 sidebar">
-                <div class="sidebar-content">
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link" href="dashboard.html">
-                                <i class="fas fa-home me-2"></i>Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active" href="myskill.html">
-                                <i class="fas fa-star me-2"></i>My Skills
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#learning">
-                                <i class="fas fa-book-open me-2"></i>Learning
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#teaching">
-                                <i class="fas fa-chalkboard-teacher me-2"></i>Teaching
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#messages">
-                                <i class="fas fa-envelope me-2"></i>Messages
-                                <span class="badge bg-primary ms-auto">3</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#calendar">
-                                <i class="fas fa-calendar me-2"></i>Calendar
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+
+
+
+            <div class="col-md-4">
+                <label for="skill_type" class="form-label">Skill Type</label>
+                <select class="form-select" id="skill_type" name="skill_type" required>
+                    <option value="">-- Select Type --</option>
+                    <option value="offered">Offered</option>
+                    <option value="wanted">Wanted</option>
+                </select>
             </div>
-            <div class="col-lg-9 col-md-8 main-content">
-                <div class="dashboard-header">
-                    <h1>My Skills</h1>
-                    <p>Manage the skills you are offering to the community.</p>
-                </div>
-                <div class="row g-4 mb-5">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">My Listed Skills</h5>
-                                <a href="add-skill.html" class="btn btn-sm btn-primary">
-                                    <i class="fas fa-plus me-2"></i>Add New Skill
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" name="add_skill" class="btn btn-primary w-100">Add</button>
+            </div>
+        </form>
+
+        <!-- ✅ Show user’s skills -->
+        <h4>Your Current Skills</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Skill</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (mysqli_num_rows($user_skills_query) > 0) { ?>
+                    <?php while ($row = mysqli_fetch_assoc($user_skills_query)) { ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($row['name']); ?></td>
+                            <td>
+                                <?php if ($row['skill_type'] === 'offered') { ?>
+                                    <span class="badge bg-success">Offered</span>
+                                <?php } else { ?>
+                                    <span class="badge bg-warning">Wanted</span>
+                                <?php } ?>
+                            </td>
+                            <td>
+                                <a href="myskill.php?sk=<?php echo $row['id']; ?>" 
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Are you sure you want to delete this skill?');">
+                                   Delete
                                 </a>
-                            </div>
-                            <div class="card-body">
-                                <div class="row g-3">
-                                    <div class="col-lg-6">
-                                        <div class="card h-100">
-                                            <div class="card-body d-flex flex-column">
-                                                <h6 class="card-title">Basic Excel Functions</h6>
-                                                <p class="card-text text-muted mb-2">Category: Business & Productivity</p>
-                                                <p class="card-text">Can teach fundamental Excel functions like VLOOKUP, pivot tables, and data entry best practices.</p>
-                                                <div class="mt-auto pt-2 text-end">
-                                                    <button class="btn btn-sm btn-outline-secondary me-2">Edit</button>
-                                                    <button class="btn btn-sm btn-danger">Delete</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-6">
-                                        <div class="card h-100">
-                                            <div class="card-body d-flex flex-column">
-                                                <h6 class="card-title">Introduction to C++</h6>
-                                                <p class="card-text text-muted mb-2">Category: Programming</p>
-                                                <p class="card-text">A beginner-friendly session on C++, covering syntax, data types, and basic control structures.</p>
-                                                <div class="mt-auto pt-2 text-end">
-                                                    <button class="btn btn-sm btn-outline-secondary me-2">Edit</button>
-                                                    <button class="btn btn-sm btn-danger">Delete</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-6">
-                                        <div class="card h-100">
-                                            <div class="card-body d-flex flex-column">
-                                                <h6 class="card-title">Digital Art with Procreate</h6>
-                                                <p class="card-text text-muted mb-2">Category: Arts & Crafts</p>
-                                                <p class="card-text">Learn to use brushes, layers, and basic animation tools in the Procreate app.</p>
-                                                <div class="mt-auto pt-2 text-end">
-                                                    <button class="btn btn-sm btn-outline-secondary me-2">Edit</button>
-                                                    <button class="btn btn-sm btn-danger">Delete</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 d-none" id="no-skills-message">
-                                        <div class="alert alert-info text-center">
-                                            You have not listed any skills yet. <a href="add-skill.html">Add your first skill!</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                            </td>
+                        </tr>
+                    <?php } ?>
+                <?php } else { ?>
+                    <tr><td colspan="3" class="text-center">No skills added yet.</td></tr>
+                <?php } ?>
+            </tbody>
+        </table>
     </div>
+        </main>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
     <script src="js/dashboard.js"></script>
+    <script>
+          // My Skills module functions
+    function addSkill(event) {
+      event.preventDefault();
+      const input = document.getElementById('newSkillInput');
+      const skill = input.value.trim();
+      if (!skill) {
+        alert('Please enter a skill name.');
+        return false;
+      }
+      const list = document.getElementById('mySkillsList');
+      // Check for duplicates
+      const existingSkills = Array.from(list.children).map(li => li.firstChild.textContent.trim().toLowerCase());
+      if (existingSkills.includes(skill.toLowerCase())) {
+        alert('This skill is already in your list.');
+        input.value = '';
+        return false;
+      }
+      const li = document.createElement('li');
+      li.className = 'list-group-item d-flex justify-content-between align-items-center';
+      li.textContent = skill;
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-sm btn-danger';
+      btn.setAttribute('aria-label', `Remove ${skill} skill`);
+      btn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+      btn.onclick = function () {
+        removeSkill(btn);
+      };
+      li.appendChild(btn);
+      list.appendChild(li);
+      input.value = '';
+      // Here you would send AJAX to backend to save the new skill
+      return false;
+    }
+
+    function removeSkill(button) {
+      if (confirm('Are you sure you want to remove this skill?')) {
+        const li = button.closest('li');
+        if (li) {
+          li.remove();
+          // Here you would send AJAX to backend to remove the skill
+        }
+      }
+    }
+    </script>
 </body>
 </html>

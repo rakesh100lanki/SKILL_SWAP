@@ -91,36 +91,61 @@ include_once 'Database/db.php';
     </style>
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="index.html">
-                <i class="fas fa-exchange-alt me-2"></i>SkillSwap
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="#features">Features</a>
+  <!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.php">
+            <i class="fas fa-exchange-alt me-2"></i>SkillSwap
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#features">Features</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#how-it-works">How It Works</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#skills">Skills</a>
+                </li>
+
+                <?php if (isset($_SESSION['check_login'])): ?>
+                    <!-- User Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <?php
+                            // Show user profile image if exists, otherwise default
+                            $profile_image = !empty($_SESSION['user_image']) ? "User/images/profiles/" . $_SESSION['user_image'] : "User/images/profiles/default-user.png";
+                            ?>
+                            <img src="<?php echo $profile_image; ?>" class="rounded-circle me-2" width="32" height="32" alt="Profile">
+                            <span><?php echo $_SESSION['username']; ?></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="User/dashboard.php"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+                            <li><a class="dropdown-item" href="User/myprofile.php"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                            <li><a class="dropdown-item" href="User/notifications.php"><i class="bi bi-chat-dots me-2"></i>notifications</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="User/logout.php"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#how-it-works">How It Works</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#skills">Skills</a>
-                    </li>
+                <?php else: ?>
+                    <!-- Login/Register Buttons -->
                     <li class="nav-item">
                         <a class="nav-link btn btn-outline-dark ms-2 px-3" href="User/login.php">Login</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link btn btn-light text-light ms-2 px-3" href="User/register.php">Join Now</a>
                     </li>
-                </ul>
-            </div>
+                <?php endif; ?>
+            </ul>
         </div>
-    </nav>
+    </div>
+</nav>
+
+
 
     <!-- Hero Section -->
     <section class="hero-section">
@@ -297,7 +322,11 @@ include_once 'Database/db.php';
                                         endforeach;
                                         ?>
                                     </div>
-                                    <a href="User/profile.php?user_id=<?php echo $user['id']; ?>" class="btn btn-sm btn-outline-success swap-btn">Swap Now</a>
+                                    <?php if (isset($_SESSION['user_id'])) : ?>
+                                        <a href="User/profile.php?user_id=<?php echo $user['id']; ?>" class="btn btn-sm btn-outline-success swap-btn">Swap Now</a>
+                                    <?php else : ?>
+                                         <a href="User/login.php" class="btn btn-sm btn-outline-primary swap-btn" data-bs-toggle="tooltip" title="You must log in to swap skills.">Swap Now</a>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>
@@ -398,5 +427,7 @@ include_once 'Database/db.php';
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/assets/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
 </body>
 </html>

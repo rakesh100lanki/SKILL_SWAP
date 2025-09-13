@@ -42,11 +42,67 @@
 
 		$insert_query="INSERT INTO `users` (`name`,`email`,`pwd`,`bio`,`location`,`skills`,`interest`,`image`)VALUES('$full_name','$email','$password','$Bio','$location','$skill','$Interest','$image')";
 
-		mysqli_query($con,$insert_query);
+        if ($insert_query_run = mysqli_query($con, $insert_query)) {
+        $user_id = mysqli_insert_id($con);
+        
+    // After user created successfully
+        $user_id = mysqli_insert_id($con);
 
-		header('location:login.php');
-	}
-     
+        // ✅ Check if user added any offered skill
+        if (!empty($skill)) {
+            // Check in skills table
+            $skill_check = mysqli_query($con, "SELECT id FROM skills WHERE name = '$skill'");
+            if (mysqli_num_rows($skill_check) > 0) {
+                $skill_row = mysqli_fetch_assoc($skill_check);
+                $skill_id = $skill_row['id'];
+            } else {
+                mysqli_query($con, "INSERT INTO skills (name, created_at, updated_at) VALUES ('$skill', NOW(), NOW())");
+                $skill_id = mysqli_insert_id($con);
+            }
+
+            // Insert into user_skills (offered)
+            mysqli_query($con, "
+                INSERT INTO user_skills (user_id, skill_id, skill_type) 
+                VALUES ('$user_id', '$skill_id', 'offered')
+            ");
+        } else {
+            // 🚀 No skill entered → Beginner → Give Welcome Bonus
+            $welcome_tokens = 10;
+
+            // Insert into tokens_balance
+            mysqli_query($con, "INSERT INTO tokens (user_id, balance, updated_at) VALUES ('$user_id', $welcome_tokens, NOW())");
+
+            // Insert into token_transactions
+            mysqli_query($con, "
+                INSERT INTO token_transactions (user_id, type, amount, description, transaction_date) 
+                VALUES ('$user_id', 'credit', $welcome_tokens, 'Welcome Bonus - Beginner User', NOW())
+            ");
+        }
+
+        // ✅ Check if skill exists in skills table
+        $skill_check = mysqli_query($con, "SELECT id FROM skills WHERE name = '$skill'");
+        if (mysqli_num_rows($skill_check) > 0) {
+            $skill_row = mysqli_fetch_assoc($skill_check);
+            $skill_id = $skill_row['id'];
+        } else {
+            mysqli_query($con, "INSERT INTO skills (name, created_at, updated_at) VALUES ('$skill', NOW(), NOW())");
+            $skill_id = mysqli_insert_id($con);
+        }
+
+        // ✅ Insert into user_skills
+        mysqli_query($con, "
+            INSERT INTO user_skills (user_id, skill_id, skill_type) 
+            VALUES ('$user_id', '$skill_id', 'offered')
+        ");
+
+        header('location: ../index.php');
+        exit();
+    } else {
+        die("❌ User insert failed: " . mysqli_error($con));
+    }
+    }
+
+
 
  ?>
 <!-- 

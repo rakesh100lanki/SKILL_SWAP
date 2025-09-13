@@ -5,7 +5,7 @@
 	session_start();
 	
 	if (isset($_SESSION['check_login'])) {
-		header('location:dashboard.php');
+		header('location:../index.php');
 		exit;
 	}
 
@@ -25,10 +25,11 @@
 			// Set session
 			$_SESSION['check_login'] = 1;
 			$_SESSION['user_id'] = $row['id'];
-			$_SESSION['username'] = $row['username'];
+			$_SESSION['username'] = $row['name'];
+            $_SESSION['user_image'] = $row['image'];
 			// $_SESSION['email'] = $row['email'];
 
-			header('Location:dashboard.php');
+			header('Location:../index.php');
 			exit;
 		} else {
 			echo "<script>alert('Invalid username or password');</script>";

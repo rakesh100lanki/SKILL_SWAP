@@ -1,0 +1,121 @@
+/* --- Messaging Page Specific Styles --- */
+
+.messages-container-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%); /* Consistent background */
+    padding-top: 80px; /* Adjust for fixed navbar */
+}
+
+.messages-card {
+    background: white;
+    border-radius: 1rem;
+    height: 80vh; /* Fixed height for chat window */
+    max-height: 800px; /* Max height for larger screens */
+    overflow: hidden; /* Ensure content stays within borders */
+    display: flex;
+    flex-direction: column;
+}
+
+.messages-card .row.g-0.h-100 {
+    flex-grow: 1;
+}
+
+.conversations-list .list-group-item {
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.conversations-list .list-group-item:first-child {
+    border-top: none;
+}
+.conversations-list .list-group-item:last-child {
+    border-bottom: none;
+}
+
+.conversations-list .list-group-item.active {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+.conversations-list .list-group-item.active h6,
+.conversations-list .list-group-item.active p {
+    color: white !important;
+}
+
+.chat-header {
+    background-color: #f8f9fa !important;
+    border-bottom: 1px solid #eee;
+}
+
+.chat-messages {
+    background-color: #fdfdfd;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.message-bubble {
+    display: flex;
+    max-width: 75%;
+    padding: 10px 15px;
+    border-radius: 15px;
+    word-wrap: break-word;
+    white-space: pre-wrap; /* Preserve line breaks */
+}
+
+.message-bubble.sent {
+    background-color: var(--primary-color);
+    color: white;
+    align-self: flex-end; /* Align to right */
+    border-bottom-right-radius: 5px; /* Pointy corner */
+}
+
+.message-bubble.received {
+    background-color: #e9ecef;
+    color: var(--dark-color);
+    align-self: flex-start; /* Align to left */
+    border-bottom-left-radius: 5px; /* Pointy corner */
+}
+
+.message-bubble .message-time {
+    font-size: 0.75rem;
+    opacity: 0.8;
+    margin-top: 5px;
+    text-align: right;
+    display: block;
+}
+
+.message-bubble.received .message-time {
+    text-align: left;
+}
+
+.chat-input-area {
+    background-color: #f8f9fa !important;
+    border-top: 1px solid #eee;
+}
+
+.chat-input-area textarea {
+    resize: none; /* Disable manual resizing */
+    max-height: 100px; /* Limit height */
+    overflow-y: auto;
+    border-radius: 25px !important; /* Rounded input */
+    padding: 0.75rem 1rem;
+}
+
+/* Responsive adjustments for messages page */
+@media (max-width: 767.98px) {
+    .messages-card {
+        height: 90vh;
+    }
+    .conversations-list .list-group-item .text-truncate {
+        max-width: 100px; /* Adjust for smaller screens */
+    }
+    .message-bubble {
+        max-width: 90%;
+    }
+}
