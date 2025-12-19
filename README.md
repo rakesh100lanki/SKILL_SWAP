@@ -66,6 +66,7 @@ Rakesh Solanki
 
 GitHub: https://github.com/rakesh100lanki
 
+## IF you want Database sql file, contact me on linked in
 LinkedIn: https://www.linkedin.com/in/rakeshsolanki
 
 
