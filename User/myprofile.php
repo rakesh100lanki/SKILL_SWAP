@@ -56,7 +56,7 @@ $user = mysqli_fetch_assoc($user_query);
                     <div class="col-md-8">
                         <div class="mb-3">
                             <label class="form-label" for="fullName">Full Name</label>
-                            <input class="form-control" id="fullName" name="fullName" type="text"
+                            <input class="form-control" id="fullName" name="name" type="text"
                                    value="<?php echo htmlspecialchars($user['name']); ?>" required>
                         </div>
 

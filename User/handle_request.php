@@ -6,12 +6,13 @@ if (isset($_POST['request_id'], $_POST['action'])) {
     $action = $_POST['action'];
 
     if ($action === 'accept') {
-        mysqli_query($con, "UPDATE requests SET status='active' WHERE id=$request_id");
+        // Accept → Active
+        mysqli_query($con, "UPDATE requests SET status='active', accepted_at=NOW() WHERE id=$request_id");
     } elseif ($action === 'reject') {
+        // Reject
         mysqli_query($con, "UPDATE requests SET status='rejected' WHERE id=$request_id");
-    } elseif ($action === 'complete') {
-        mysqli_query($con, "UPDATE requests SET status='completed' WHERE id=$request_id");
     }
+    // ❌ remove the "complete" here
 }
 
 header("Location: dashboard.php"); 

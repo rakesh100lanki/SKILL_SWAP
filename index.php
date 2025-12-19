@@ -14,7 +14,19 @@ include_once 'Database/db.php';
     $total_pages = ceil($total_users / $limit);
 
     // Fetch users with skills, ordered by most recently registered
-    $users_query = mysqli_query($con, "SELECT * FROM users ORDER BY id DESC LIMIT $limit OFFSET $offset");
+
+    if (!isset($_SESSION['user_id'])) {
+        $user_id = null; // or redirect to login
+    } else {
+        $user_id = $_SESSION['user_id'];
+    }
+
+    $users_query = mysqli_query($con, "
+    SELECT * FROM users 
+    WHERE id != '$user_id' 
+    AND status = 'active'
+    ORDER BY id DESC LIMIT $limit OFFSET $offset
+");
 
 ?>
 
@@ -160,7 +172,7 @@ include_once 'Database/db.php';
                         Join our community of skill enthusiasts and grow together.
                     </p>
                     <div class="d-flex gap-3 flex-wrap">
-                        <a href="register.html" class="btn btn-light btn-lg px-4">
+                        <a href="User/register.php" class="btn btn-light btn-lg px-4">
                             <i class="fas fa-rocket me-2"></i>Get Started
                         </a>
                         <a href="#how-it-works" class="btn btn-outline-light btn-lg px-4">
@@ -282,6 +294,7 @@ include_once 'Database/db.php';
             </div>
         </div>
     </section>
+    <!-- Featured Users Section -->
      <section id="featured-users" class="py-5">
         <div class="container">
         <div class="row">
@@ -323,10 +336,18 @@ include_once 'Database/db.php';
                                         ?>
                                     </div>
                                     <?php if (isset($_SESSION['user_id'])) : ?>
-                                        <a href="User/profile.php?user_id=<?php echo $user['id']; ?>" class="btn btn-sm btn-outline-success swap-btn">Swap Now</a>
-                                    <?php else : ?>
-                                         <a href="User/login.php" class="btn btn-sm btn-outline-primary swap-btn" data-bs-toggle="tooltip" title="You must log in to swap skills.">Swap Now</a>
-                                    <?php endif; ?>
+    <a href="User/profile.php?user_id=<?php echo $user['id']; ?>" 
+       class="btn btn-sm btn-outline-success swap-btn">
+        Swap Now
+    </a>
+<?php else : ?>
+    <a href="User/login.php" 
+       class="btn btn-sm btn-outline-primary swap-btn" 
+       data-bs-toggle="tooltip" 
+       title="You must log in to swap skills.">
+        Swap Now
+    </a>
+<?php endif; ?>
                                 </div>
                             </div>
                         </div>

@@ -1,56 +1,49 @@
 <?php 
+include_once '../Database/db.php';
+session_start();
 
-	include_once '../Database/db.php';
-	session_start();
+if (isset($_POST['register'])) {
+    $first_name  = trim($_POST['first_name']);
+    $last_name   = trim($_POST['last_name']);
+    $full_name   = $first_name . ' ' . $last_name;
 
-	if(isset($_POST['register'])){
-        $first_name = $_POST['first_name'];
-        $last_name = $_POST['last_name'];
-        $full_name = $first_name . ' ' . $last_name;
+    $email       = trim($_POST['email']);
+    $password    = $_POST['pwd'];
+    $confirm_pwd = $_POST['confirm_pwd'];
+    $location    = trim($_POST['location']);
+    $bio         = trim($_POST['bio']);
+    $skill       = trim($_POST['skills']);
+    $interest    = trim($_POST['interests']);
 
-		$email=$_POST['email'];
-		$password=$_POST['pwd'];
-		$location=$_POST['location'];
-		$Bio=$_POST['bio'];
-		$skill=$_POST['skills'];
-		$Interest=$_POST['interests'];
-        $confirm_pwd = $_POST['confirm_pwd'];
-        $image=$_FILES['image']['name'];
+    // ✅ Validate password
+    if ($password !== $confirm_pwd) {
+        echo "<script>alert('Passwords do not match. Please try again.');</script>";
+        exit();
+    }
 
-        if($image=="")
-		{
-				$image=$s_row['image'];
+    // ✅ Handle image upload
+    $image = "";
+    if (!empty($_FILES['image']['name'])) {
+        $image = time() . "_" . basename($_FILES['image']['name']);
+        $path  = "images/profiles/" . $image;
+        move_uploaded_file($_FILES['image']['tmp_name'], $path);
+    } else {
+        // Default profile image
+        $image = "default-user.png";
+    }
 
-		}else{
-				$path="images/profiles/".$image;
-				move_uploaded_file($_FILES['image']['tmp_name'],$path);
-		}
+    // ✅ Insert user into `users` table
+    $insert_query = "
+        INSERT INTO users (name, email, pwd, bio, location, skills, interest, image)
+        VALUES ('$full_name', '$email', '$password', '$bio', '$location', '$skill', '$interest', '$image')
+    ";
 
-		$_SESSION['name']=$first_name;
-		$_SESSION['email']=$email;
-		$_SESSION['pwd']=$password;
-		$_SESSION['location']=$location;
-		$_SESSION['bio']=$Bio;
-		$_SESSION['skill']=$skill;
-		$_SESSION['interest']=$Interest;
-
-        if ($password !== $confirm_pwd) {
-            echo "<script>alert('Passwords do not match. Please try again.');</script>";
-            exit();
-        }
-
-
-		$insert_query="INSERT INTO `users` (`name`,`email`,`pwd`,`bio`,`location`,`skills`,`interest`,`image`)VALUES('$full_name','$email','$password','$Bio','$location','$skill','$Interest','$image')";
-
-        if ($insert_query_run = mysqli_query($con, $insert_query)) {
-        $user_id = mysqli_insert_id($con);
-        
-    // After user created successfully
+    if (mysqli_query($con, $insert_query)) {
         $user_id = mysqli_insert_id($con);
 
-        // ✅ Check if user added any offered skill
+        // ✅ Handle skills
         if (!empty($skill)) {
-            // Check in skills table
+            // Check if skill exists in skills table
             $skill_check = mysqli_query($con, "SELECT id FROM skills WHERE name = '$skill'");
             if (mysqli_num_rows($skill_check) > 0) {
                 $skill_row = mysqli_fetch_assoc($skill_check);
@@ -66,45 +59,32 @@
                 VALUES ('$user_id', '$skill_id', 'offered')
             ");
         } else {
-            // 🚀 No skill entered → Beginner → Give Welcome Bonus
+            // ✅ No skill entered → give welcome tokens
             $welcome_tokens = 10;
 
-            // Insert into tokens_balance
+            // Insert into tokens table
             mysqli_query($con, "INSERT INTO tokens (user_id, balance, updated_at) VALUES ('$user_id', $welcome_tokens, NOW())");
 
-            // Insert into token_transactions
+            // Insert into token transactions
             mysqli_query($con, "
                 INSERT INTO token_transactions (user_id, type, amount, description, transaction_date) 
                 VALUES ('$user_id', 'credit', $welcome_tokens, 'Welcome Bonus - Beginner User', NOW())
             ");
         }
 
-        // ✅ Check if skill exists in skills table
-        $skill_check = mysqli_query($con, "SELECT id FROM skills WHERE name = '$skill'");
-        if (mysqli_num_rows($skill_check) > 0) {
-            $skill_row = mysqli_fetch_assoc($skill_check);
-            $skill_id = $skill_row['id'];
-        } else {
-            mysqli_query($con, "INSERT INTO skills (name, created_at, updated_at) VALUES ('$skill', NOW(), NOW())");
-            $skill_id = mysqli_insert_id($con);
-        }
+        // ✅ Set session variables
+        $_SESSION['user_id']  = $user_id;
+        $_SESSION['username']     = $full_name;
+        $_SESSION['email']    = $email;
+        $_SESSION['user_img'] = $image;
 
-        // ✅ Insert into user_skills
-        mysqli_query($con, "
-            INSERT INTO user_skills (user_id, skill_id, skill_type) 
-            VALUES ('$user_id', '$skill_id', 'offered')
-        ");
-
-        header('location: ../index.php');
-        exit();
+        echo "<script>alert('Registration successful!'); window.location.href='dashboard.php';</script>";
     } else {
-        die("❌ User insert failed: " . mysqli_error($con));
+        echo "<script>alert('Error while registering. Please try again.');</script>";
     }
-    }
+}
+?>
 
-
-
- ?>
 <!-- 
 <form method="post">
 

@@ -21,12 +21,44 @@
                                 <span class="d-none d-md-inline"><?php print_r($_SESSION['username']); ?></span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="#">Profile</a></li>
-                                <li><a class="dropdown-item" href="#">Settings</a></li>
+                                <li><a class="dropdown-item" href="../index.php">
+                                    <i class="bi bi-house-fill"></i> Home
+                                </a></li>
+                                <li><a class="dropdown-item" href="myprofile.php?user_id=<?php echo $_SESSION['user_id']; ?>">
+                                    <i class="bi bi-person"></i> Profile
+                                </a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item text-danger" href="logout.php">Logout</a></li>
+                                <li><a class="dropdown-item text-danger" href="logout.php">
+                                    <i class="bi bi-box-arrow-right"></i> Logout
+                                </a></li>
                             </ul>
                         </div>
                     </div>
                 </div>
             </nav>
+            <script>
+                // sidebar toggle functionality
+                document.addEventListener('DOMContentLoaded', function() {
+                    const sidebarToggle = document.getElementById('sidebarToggle');
+                    const sidebar = document.querySelector('.sidebar');
+                    const mainContent = document.querySelector('.main-content');
+                    
+                    if (sidebarToggle && sidebar) {
+                        sidebarToggle.addEventListener('click', function() {
+                            sidebar.classList.toggle('collapsed');
+                            mainContent.classList.toggle('expanded');
+                            
+                            // Optional: Save state in localStorage
+                            const isCollapsed = sidebar.classList.contains('collapsed');
+                            localStorage.setItem('sidebarCollapsed', isCollapsed);
+                        });
+                        
+                        // Optional: Load saved state
+                        const savedState = localStorage.getItem('sidebarCollapsed');
+                        if (savedState === 'true') {
+                            sidebar.classList.add('collapsed');
+                            mainContent.classList.add('expanded');
+                        }
+                    }
+                });
+            </script>

@@ -2,6 +2,7 @@
 
 	include_once '../Database/db.php';
 
+
 	session_start();
 	
 	if (isset($_SESSION['check_login'])) {
@@ -11,12 +12,13 @@
 
 	// Only run login logic if form is submitted
 	if (isset($_POST['login'])) {
+        
 		// Get user input
-		$email = $_POST['username'];
+		$email = $_POST['email'];
 		$password = $_POST['password'];
 
 		// Check if user exists with that email/username and password
-		$sql = "SELECT * FROM users WHERE email = '$email' AND pwd = '$password'";
+		$sql = "SELECT * FROM users WHERE email = '$email' AND pwd = '$password' AND status = 'active'";
 		$result = mysqli_query($con, $sql);
 
 		if (mysqli_num_rows($result) == 1) {
@@ -63,7 +65,7 @@
                         <form method="POST">
                             <div class="mb-3">
                                 <label for="email" class="form-label">Email Address</label>
-                                <input type="email" class="form-control" id="email" name="username" required>
+                                <input type="email" class="form-control" id="email" name="email" required>
                             </div>
 
                             <div class="mb-3">
@@ -81,9 +83,9 @@
                             </button>
                         </form>
 
-                        <div class="text-center">
+                        <!-- <div class="text-center">
                             <a href="#" class="text-muted small">Forgot password?</a>
-                        </div>
+                        </div> -->
 
                         <hr class="my-4">
 
