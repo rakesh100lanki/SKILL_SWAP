@@ -71,12 +71,7 @@ LinkedIn: https://www.linkedin.com/in/rakeshsolanki
 
 ---
 
-## ✅ Now Push the Updated README to GitHub
+📄 License
 
-Run these commands in VS Code terminal:
-
-```bash
-git add README.md
-git commit -m "Update README with chat, rating, and recommendation features"
-git push
+This project is developed for educational purposes.
 
